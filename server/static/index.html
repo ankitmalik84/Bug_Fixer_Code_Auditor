@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bug Fixer & Code Auditor</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-left">
+          <div class="logo">
+            <span class="logo-icon">&#128027;</span>
+            <h1>Bug Fixer <span class="amp">&</span> Code Auditor</h1>
+          </div>
+          <span class="badge model-badge">Gemini 3.1 Pro</span>
+        </div>
+        <div class="header-right">
+          <div class="stats-bar" id="statsBar" style="display: none">
+            <div class="stat-item">
+              <span class="stat-label">API Calls</span>
+              <span class="stat-value" id="statApiCalls">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Tools</span>
+              <span class="stat-value" id="statToolCalls">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Time</span>
+              <span class="stat-value" id="statElapsed">0s</span>
+            </div>
+          </div>
+          <span class="badge status-badge" id="statusBadge">Ready</span>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="main">
+        <!-- Input Panel -->
+        <section class="panel input-panel">
+          <h2 class="panel-title">Input Source</h2>
+
+          <div class="tabs">
+            <button class="tab active" data-tab="github">GitHub URL</button>
+            <button class="tab" data-tab="folder">Local Folder</button>
+            <button class="tab" data-tab="code">Paste Code</button>
+          </div>
+
+          <div class="tab-content active" id="tab-github">
+            <div class="input-group">
+              <label>Repository URL</label>
+              <input
+                type="url"
+                id="githubUrl"
+                placeholder="https://github.com/user/repository"
+                class="input-field"
+              />
+              <span class="input-hint"
+                >Public repos work directly. Private repos need GITHUB_TOKEN in
+                .env</span
+              >
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-folder">
+            <div class="input-group">
+              <label>Project Path</label>
+              <input
+                type="text"
+                id="folderPath"
+                placeholder="/Users/you/your-project"
+                class="input-field"
+              />
+              <span class="input-hint"
+                >Absolute path to your project directory</span
+              >
+            </div>
+          </div>
+
+          <div class="tab-content" id="tab-code">
+            <div class="input-group">
+              <label>Code</label>
+              <textarea
+                id="codePaste"
+                class="code-editor"
+                placeholder="Paste your code here for quick analysis..."
+                spellcheck="false"
+              ></textarea>
+            </div>
+          </div>
+
+          <button
+            class="btn btn-primary"
+            id="startAudit"
+            onclick="startAudit()"
+          >
+            <span class="btn-icon">&#9654;</span> Start Audit
+          </button>
+        </section>
+
+        <!-- Results Panel -->
+        <section class="panel results-panel">
+          <!-- Batch Pre-Analysis Tracker (Phase 1) -->
+          <div class="batch-tracker" id="batchTracker" style="display: none">
+            <div class="batch-header">
+              <h2 class="panel-title">Phase 1: Batch Pre-Analysis</h2>
+              <div class="batch-meta">
+                <div class="batch-indicator" id="batchIndicator"></div>
+                <span class="batch-progress-text" id="batchProgressText"
+                  >Scanning...</span
+                >
+              </div>
+            </div>
+            <div class="batch-progress-bar">
+              <div
+                class="batch-progress-fill"
+                id="batchProgressFill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="batch-current-file" id="batchCurrentFile"></div>
+          </div>
+
+          <!-- LLM Audit Plan Tracker (Phase 2) -->
+          <div class="plan-tracker" id="planTracker" style="display: none">
+            <div class="plan-header">
+              <h2 class="panel-title">Phase 2: LLM Deep Review</h2>
+              <div class="plan-meta">
+                <div class="plan-indicator" id="planIndicator"></div>
+                <span class="plan-progress-text" id="planProgressText"
+                  >0 / 0</span
+                >
+              </div>
+            </div>
+            <div class="plan-progress-bar">
+              <div
+                class="plan-progress-fill"
+                id="planProgressFill"
+                style="width: 0%"
+              ></div>
+            </div>
+            <div class="plan-steps" id="planSteps"></div>
+          </div>
+
+          <!-- Summary Cards -->
+          <div class="summary-cards" id="summaryCards" style="display: none">
+            <div class="card card-health" id="healthCard">
+              <div class="card-label">Health</div>
+              <div class="card-value" id="healthValue">--</div>
+            </div>
+            <div class="card card-critical">
+              <div class="card-label">Critical</div>
+              <div class="card-value" id="criticalCount">0</div>
+            </div>
+            <div class="card card-high">
+              <div class="card-label">High</div>
+              <div class="card-value" id="highCount">0</div>
+            </div>
+            <div class="card card-medium">
+              <div class="card-label">Medium</div>
+              <div class="card-value" id="mediumCount">0</div>
+            </div>
+            <div class="card card-low">
+              <div class="card-label">Low</div>
+              <div class="card-value" id="lowCount">0</div>
+            </div>
+            <div class="card card-info">
+              <div class="card-label">Info</div>
+              <div class="card-value" id="infoCount">0</div>
+            </div>
+          </div>
+
+          <!-- Executive Summary -->
+          <div class="exec-summary" id="execSummary" style="display: none">
+            <h3>Executive Summary</h3>
+            <p id="execSummaryText"></p>
+            <div id="topRecommendations"></div>
+          </div>
+
+          <!-- Findings List -->
+          <div
+            class="findings-section"
+            id="findingsSection"
+            style="display: none"
+          >
+            <h2 class="panel-title">
+              Findings
+              <span class="findings-count" id="findingsCount"></span>
+            </h2>
+            <div class="findings-filters">
+              <button class="filter-btn active" data-filter="all">All</button>
+              <button class="filter-btn" data-filter="critical">
+                Critical
+              </button>
+              <button class="filter-btn" data-filter="high">High</button>
+              <button class="filter-btn" data-filter="medium">Medium</button>
+              <button class="filter-btn" data-filter="low">Low</button>
+              <button class="filter-btn" data-filter="security">
+                Security
+              </button>
+              <button class="filter-btn" data-filter="bug">Bug</button>
+              <button class="filter-btn" data-filter="performance">
+                Performance
+              </button>
+              <button class="filter-btn" data-filter="quality">Quality</button>
+            </div>
+            <div class="findings-list" id="findingsList"></div>
+          </div>
+
+          <!-- Live Activity Log (separate section) -->
+          <div class="stream-log" id="streamLog">
+            <h2 class="panel-title">Activity Log</h2>
+            <div class="log-entries" id="logEntries">
+              <div class="log-empty">
+                <p>Start an audit to see real-time activity here</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+# Cloned repos (auto-deleted after audit)
+.clones/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.venv/
+*.egg-info/
+
+# Environment
+.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
