@@ -318,7 +318,8 @@ Plus:
 
 | Variable | Required | Description |
 |----------|----------|-------------|
-| `GOOGLE_API_KEY` | Yes | Google AI API key for Gemini 3.1 Pro |
+| `GOOGLE_API_KEY` | Yes | Google AI API key for Gemini |
+| `GEMINI_MODEL` | No | Model ID (default: `google_genai:gemini-3.1-pro-preview`). Examples: `google_genai:gemini-3.1-pro-preview`, `google_genai:gemini-2.5-pro` |
 | `GITHUB_TOKEN` | No | GitHub token for cloning private repos |
 | `HOST` | No | Server host (default: `0.0.0.0`) |
 | `PORT` | No | Server port (default: `8000`) |

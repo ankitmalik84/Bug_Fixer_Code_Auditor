@@ -8,7 +8,7 @@ GITHUB_TOKEN = os.getenv("GITHUB_TOKEN", "")
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "8000"))
 
-MODEL_NAME = "google_genai:gemini-3.1-pro-preview"
+MODEL_NAME = os.getenv("GEMINI_MODEL", "google_genai:gemini-3.1-pro-preview")
 
 IGNORED_DIRS = {
     ".git", "__pycache__", "node_modules", ".venv", "venv", "env",
